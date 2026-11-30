@@ -1,50 +1,27 @@
 # CargoTrace
 
-Real-time supply chain and shipment visibility web application for the
-Web Programming 2 final project (UAS). Laravel 12 + MySQL 8, Blade views,
-Sanctum API tokens, Leaflet + OpenStreetMap, Chart.js.
+Real-time supply chain and shipment visibility web application for the Web Programming 2 final project (UAS). Built with Laravel 12 and MySQL 8, Blade views, Sanctum API tokens, Leaflet with OpenStreetMap, and Chart.js.
 
 Live deployment: **https://cargotrace.16-16-196-20.sslip.io/**
 
+## Screenshots
+
+![Login](docs/screenshots/login.png)
+
+![Dashboard](docs/screenshots/dashboard.png)
+
 ## What it does
 
-- **Roles & authorization** — Admin, Logistics Operator, Customer. Every
-  route is authorized server-side; customers only ever see their own
-  shipments (policy + query scoping, verified by automated tests).
-- **Shipment lifecycle** — CREATED → BOOKED → PICKED_UP → IN_TRANSIT →
-  DELIVERED (terminal). Only the next status is allowed; skipping a status
-  is rejected with 422. Tracking events are append-only and must be in
-  chronological order.
-- **Delay rule** — deterministic, configurable: delay ≤ low threshold =
-  LOW, ≤ high threshold = MEDIUM, beyond = HIGH. Default 6 h / 24 h
-  (see Group scenario).
-- **Exceptions** — the brief's six types (CUSTOMS_HOLD, WEATHER_DELAY,
-  PORT_CONGESTION, DAMAGED, MISROUTED, DOCUMENTATION_ISSUE) with severity
-  and OPEN → INVESTIGATING → RESOLVED, detection and resolution times.
-- **Map** — Leaflet + OpenStreetMap tiles with attribution, origin /
-  destination markers, transit stops and the corridor route. The 3D globe
-  renders real OpenStreetMap raster tiles on the sphere (no vector map).
-  No API key.
-- **External integrations** — Nominatim geocoding and Open-Meteo weather
-  through the Laravel HTTP Client (5 s timeout, errors and empty responses
-  handled, fallback values labelled "cached"). Weather is informational
-  only and is never used as delay evidence.
-- **Dashboard** — real data from the database: counts by status, on-time
-  vs delayed by carrier, a priority attention queue (delayed shipments
-  and open exceptions, worst delay first), and three charts (status mix,
-  by carrier, 6-month corridor volume).
-- **Search & filter** — reference, status, carrier, origin, destination,
-  date range, delay status, sorting, server-side pagination (10 per page).
-- **Notifications & audit log** — in-app notifications (unread badge,
-  mark read / read all) and an audit trail with actor, action, time,
-  entity and changes.
-- **REST API** — full CRUD under `/api/v1` with Sanctum Bearer tokens,
-  one JSON envelope, 200/201/401/403/404/422. The exact unversioned paths
-  from the brief (slide 12) work too: `/api/register`, `/api/login`,
-  `/api/shipments`, `/api/shipments/{id}/tracking`, `/api/carriers`,
-  `/api/locations`, `/api/shipments/{id}/exceptions`,
-  `PATCH /api/exceptions/{id}`. Postman collection in
-  `postman/CargoTrace.postman_collection.json` (login auto-saves the token).
+- **Roles and authorization.** Three roles: Admin, Logistics Operator, and Customer. Every route is authorized server-side. Customers only ever see their own shipments, enforced by policy and query scoping, and covered by automated tests.
+- **Shipment lifecycle.** CREATED to BOOKED to PICKED_UP to IN_TRANSIT to DELIVERED (terminal). Only the next status is allowed, and skipping a status is rejected with 422. Tracking events are append-only and must be in chronological order.
+- **Delay rule.** Deterministic and configurable. A delay at or under the low threshold is LOW, at or under the high threshold is MEDIUM, and anything beyond is HIGH. Default thresholds are 6 h and 24 h (see Group scenario).
+- **Exceptions.** The six types from the brief (CUSTOMS_HOLD, WEATHER_DELAY, PORT_CONGESTION, DAMAGED, MISROUTED, DOCUMENTATION_ISSUE), each with a severity, moving from OPEN to INVESTIGATING to RESOLVED, with detection and resolution times recorded.
+- **Map.** Leaflet with OpenStreetMap tiles and attribution, showing origin and destination markers, transit stops, and the corridor route. The 3D globe renders real OpenStreetMap raster tiles on the sphere (no vector map). No API key needed.
+- **External integrations.** Nominatim geocoding and Open-Meteo weather through the Laravel HTTP Client (5 s timeout; errors and empty responses are handled, and fallback values are labelled "cached"). Weather is informational only and is never used as delay evidence.
+- **Dashboard.** Real data from the database: counts by status, on-time vs delayed by carrier, a priority attention queue (delayed shipments and open exceptions, worst delay first), and three charts (status mix, by carrier, 6-month corridor volume).
+- **Search and filter.** By reference, status, carrier, origin, destination, date range, delay status, and sorting, with server-side pagination (10 per page).
+- **Notifications and audit log.** In-app notifications (unread badge, mark read / read all) and an audit trail recording actor, action, time, entity, and changes.
+- **REST API.** Full CRUD under `/api/v1` with Sanctum Bearer tokens, one JSON envelope, and status codes 200/201/401/403/404/422. The exact unversioned paths from the brief (slide 12) work too: `/api/register`, `/api/login`, `/api/shipments`, `/api/shipments/{id}/tracking`, `/api/carriers`, `/api/locations`, `/api/shipments/{id}/exceptions`, and `PATCH /api/exceptions/{id}`. A Postman collection lives in `postman/CargoTrace.postman_collection.json` (login auto-saves the token).
 
 ## Tech stack
 
@@ -59,11 +36,7 @@ Live deployment: **https://cargotrace.16-16-196-20.sslip.io/**
 | Fonts | Plus Jakarta Sans + IBM Plex Mono (Google Fonts) |
 | Tests | PHPUnit 11 via `php artisan test` (SQLite in-memory) |
 
-Business rules live in one place each: `ShipmentLifecycleService`
-(transitions + chronology), `DelayClassifierService` (delay rule),
-`ExternalTelemetryService` (geocoding + weather), `IndonesianPortCatalog`
-(presets + 38 provinces). Thresholds live in `config/cargotrace.php`
-and `.env` (`CARGOTRACE_*`), never in code.
+Business rules live in one place each: `ShipmentLifecycleService` (transitions + chronology), `DelayClassifierService` (delay rule), `ExternalTelemetryService` (geocoding + weather), `IndonesianPortCatalog` (presets + 38 provinces). Thresholds live in `config/cargotrace.php` and `.env` (`CARGOTRACE_*`), never in code.
 
 ```mermaid
 flowchart LR
@@ -108,8 +81,7 @@ erDiagram
 
 ## Setup
 
-Requirements: PHP 8.3+ with mbstring, xml, sqlite3, mysql, curl, zip,
-bcmath, intl; Composer 2; Docker (for MySQL) or a local MySQL 8 server.
+Requirements: PHP 8.3+ with mbstring, xml, sqlite3, mysql, curl, zip, bcmath, intl; Composer 2; Docker (for MySQL) or a local MySQL 8 server.
 
 ```bash
 git clone <repository-url> && cd cargotrace
@@ -138,13 +110,7 @@ No Node build step: Tailwind, Leaflet and Chart.js load from CDN.
 | Logistics Operator | operator@cargotrace.io |
 | Customer | customer@cargotrace.io |
 
-The seeder builds a Southeast Asia → Europe & Indonesian regional
-corridor: 3 users, 4 carriers (SEA/AIR/ROAD), 6 port locations with WGS84
-coordinates, 14 shipments across every status (on-time and delayed),
-14 manifest items, 39 tracking events, 3 exceptions covering three of the
-six brief types, 4 notifications, and 4 audit log entries. Newly
-registered accounts start as Customer with 0 shipments and can request
-new bookings.
+The seeder builds a Southeast Asia to Europe and Indonesian regional corridor: 3 users, 4 carriers (SEA/AIR/ROAD), 6 port locations with WGS84 coordinates, 14 shipments across every status (on-time and delayed), 14 manifest items, 39 tracking events, 3 exceptions covering three of the six brief types, 4 notifications, and 4 audit log entries. Newly registered accounts start as Customer with 0 shipments and can request new bookings.
 
 ## Tests
 
@@ -155,17 +121,11 @@ php artisan test        # 48 tests, 264 assertions: auth, CRUD,
                         # unversioned aliases), map data, web flows
 ```
 
-The suite runs on SQLite in-memory for speed; the application itself
-runs on MySQL 8. Negative cases are covered too: invalid logins,
-invalid status transitions, out-of-order events, foreign-resource
-access (customer isolation), and geocoding timeouts, errors, and empty
-responses.
+The suite runs on SQLite in-memory for speed; the application itself runs on MySQL 8. Negative cases are covered too: invalid logins, invalid status transitions, out-of-order events, foreign-resource access (customer isolation), and geocoding timeouts, errors, and empty responses.
 
 ## API
 
-`postman/CargoTrace.postman_collection.json` covers every endpoint —
-set `{{base_url}}`, run **Login** (the token is captured automatically),
-and explore. Highlights:
+`postman/CargoTrace.postman_collection.json` covers every endpoint. Set `{{base_url}}`, run **Login** (the token is captured automatically), and explore. Highlights:
 
 ```
 POST   /api/v1/register              POST   /api/v1/login
@@ -182,65 +142,37 @@ GET    /api/v1/locations             POST   /api/v1/locations
 GET    /api/v1/locations/catalog     GET    /api/v1/health
 ```
 
-Errors use one JSON envelope (`status` + `message`, validation failures
-add field `errors`), validation failures return 422, unauthenticated
-access 401, forbidden 403, and unknown or foreign-owned resources 404.
-Customers may create shipments (forced under their own id, status
-CREATED); only Admin / Logistics Operator may advance status, add
-tracking events, raise or resolve exceptions, or create carriers and
-locations.
+Errors use one JSON envelope (`status` + `message`, validation failures add field `errors`). Validation failures return 422, unauthenticated access 401, forbidden 403, and unknown or foreign-owned resources 404. Customers may create shipments (forced under their own id, status CREATED). Only Admin and Logistics Operator may advance status, add tracking events, raise or resolve exceptions, or create carriers and locations.
 
 ## Group scenario
 
-Delay thresholds, route, primary exception, and KPI come from
-`config/cargotrace.php` + `.env` (`CARGOTRACE_*`) and from the
-**Scenario & users** page (admin only) — never from code. Presets follow
-the AI Studio preview (the brief's slide 23 gives the same thresholds as
-examples, with different example corridors/KPIs per group):
+Delay thresholds, route, primary exception, and KPI come from `config/cargotrace.php` + `.env` (`CARGOTRACE_*`) and from the **Scenario & users** page (admin only), never from code. Presets follow the AI Studio preview (the brief's slide 23 gives the same thresholds as examples, with different example corridors/KPIs per group):
 
 | Preset | Route | Low / High | Primary exception | KPI |
 | --- | --- | --- | --- | --- |
-| DEFAULT | Jakarta / Surabaya → Singapore → Rotterdam / Hamburg | 6 h / 24 h | Port congestion | Average Delay Duration (hours) |
-| GROUP_A | Surabaya → Singapore → Rotterdam | 12 h / 24 h | Port congestion | Average Delay Duration (hours) |
-| GROUP_B | Jakarta → Colombo → Hamburg | 18 h / 36 h | Customs hold | On-Time Delivery Rate (%) |
-| GROUP_C | Bangkok → Dubai → Antwerp | 24 h / 48 h | Weather delay | Shipments with Open Exceptions per Carrier |
+| DEFAULT | Jakarta / Surabaya to Singapore to Rotterdam / Hamburg | 6 h / 24 h | Port congestion | Average Delay Duration (hours) |
+| GROUP_A | Surabaya to Singapore to Rotterdam | 12 h / 24 h | Port congestion | Average Delay Duration (hours) |
+| GROUP_B | Jakarta to Colombo to Hamburg | 18 h / 36 h | Customs hold | On-Time Delivery Rate (%) |
+| GROUP_C | Bangkok to Dubai to Antwerp | 24 h / 48 h | Weather delay | Shipments with Open Exceptions per Carrier |
 
-The seeded active rule is DEFAULT 6 h / 24 h, corridor
-"Southeast Asia → Europe", primary exception CUSTOMS_HOLD, KPI
-"On-Time Delivery & Exception Rate". Pick the preset for your group on
-the Scenario page, or set a custom rule (high threshold must be greater
-than low). Changing the rule writes a `scenario.updated` audit entry.
+The seeded active rule is DEFAULT 6 h / 24 h, corridor "Southeast Asia to Europe", primary exception CUSTOMS_HOLD, KPI "On-Time Delivery & Exception Rate". Pick the preset for your group on the Scenario page, or set a custom rule (high threshold must be greater than low). Changing the rule writes a `scenario.updated` audit entry.
 
 ## Deployment
 
 The live deployment runs on a VPS (Ubuntu 24.04) as a systemd service:
 
-- MySQL 8 in Docker (`cargotrace-db`, `mysql:8.0`, volume
-  `cargotrace-mysql`, bound to 127.0.0.1:3306 only).
-- App: `cargotrace.service` runs `php artisan serve --host=0.0.0.0
-  --port=3000` from the repo directory, `Restart=always`,
-  `APP_ENV=production`, `APP_DEBUG=false`.
-- Secrets live only in the server `.env` (never committed; see
-  `.env.example` for the full list). No secrets are committed to the
-  repo.
+- MySQL 8 in Docker (`cargotrace-db`, `mysql:8.0`, volume `cargotrace-mysql`, bound to 127.0.0.1:3306 only).
+- App: `cargotrace.service` runs `php artisan serve --host=0.0.0.0 --port=3000` from the repo directory, `Restart=always`, `APP_ENV=production`, `APP_DEBUG=false`.
+- Secrets live only in the server `.env` (never committed; see `.env.example` for the full list). No secrets are committed to the repo.
 
 ## Known limitations & future work
 
 - Notifications are in-app only; external email/webhook delivery is future work.
-- Live weather telemetry (Open-Meteo) is strictly informational and is
-  explicitly **not** used as delay evidence (delays are determined solely
-  by `estimated_arrival_at` vs `expected_arrival_at`); when the API is
-  unreachable the page shows fallback values labelled "cached".
-- `DELETE /api/v1/shipments/{id}` archives the shipment (`archived_at`)
-  instead of removing it, so history and audit references stay intact;
-  archived shipments are excluded from lists.
-- Positions on the map are port coordinates and corridor waypoints, not
-  live GPS positions of vehicles or vessels.
-- The app is served with `php artisan serve` behind no reverse proxy;
-  a production setup would use nginx + PHP-FPM and HTTPS.
+- Live weather telemetry (Open-Meteo) is strictly informational and is explicitly **not** used as delay evidence (delays are determined solely by `estimated_arrival_at` vs `expected_arrival_at`); when the API is unreachable the page shows fallback values labelled "cached".
+- `DELETE /api/v1/shipments/{id}` archives the shipment (`archived_at`) instead of removing it, so history and audit references stay intact; archived shipments are excluded from lists.
+- Positions on the map are port coordinates and corridor waypoints, not live GPS positions of vehicles or vessels.
+- The app is served with `php artisan serve` behind no reverse proxy; a production setup would use nginx + PHP-FPM and HTTPS.
 
 ## Attribution
 
-All libraries, fonts, icons, tile providers, and external sources are
-recorded in [ATTRIBUTION.md](ATTRIBUTION.md), as the project brief
-requires.
+All libraries, fonts, icons, tile providers, and external sources are recorded in [ATTRIBUTION.md](ATTRIBUTION.md), as the project brief requires.
