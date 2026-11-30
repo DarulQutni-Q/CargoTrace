@@ -39,6 +39,11 @@
         try {
             if (localStorage.getItem('cargotrace_theme_v1') === 'dark') document.documentElement.classList.add('dark');
         } catch (e) {}
+        // Same for the sidebar: without this the rail renders expanded and
+        // then snaps shut on every page load (visible open-then-close flash).
+        try {
+            if (localStorage.getItem('cargotrace_sidebar_v1') === 'collapsed') document.documentElement.classList.add('rail-collapsed');
+        } catch (e) {}
     </script>
 
     <style>
@@ -183,6 +188,29 @@
             white-space: nowrap;
             box-shadow: 0 2px 8px rgba(8, 11, 12, 0.35);
         }
+
+        /* Collapsible navigation rail (desktop lg+ only, icon-only mode).
+           Mobile slide-over behaviour is untouched: every rule below
+           lives inside the lg media query, and the collapse button is
+           hidden below lg. When collapsed only the logo stays on top;
+           clicking the logo reopens the rail. */
+        #app-sidebar { transition-property: transform, width; }
+        #app-main { transition: padding-left 200ms ease-out; }
+        .rail-collapse-btn { display: none; }
+        @media (min-width: 1024px) {
+            .rail-collapse-btn { display: flex; }
+            html.rail-collapsed #app-sidebar { width: 4rem; }
+            html.rail-collapsed #app-sidebar .rail-label,
+            html.rail-collapsed #app-sidebar .rail-section-title,
+            html.rail-collapsed #app-sidebar .rail-foot,
+            html.rail-collapsed #app-sidebar .rail-user-meta,
+            html.rail-collapsed #app-sidebar .rail-user-actions,
+            html.rail-collapsed #app-sidebar .rail-collapse-btn { display: none; }
+            html.rail-collapsed #app-sidebar .rail-brand-row { justify-content: center; padding-left: 0; padding-right: 0; }
+            html.rail-collapsed #app-sidebar .rail-nav-link { justify-content: center; padding-left: 0; padding-right: 0; }
+            html.rail-collapsed #app-sidebar .rail-user { justify-content: center; padding-left: 0; padding-right: 0; }
+            html.rail-collapsed #app-main { padding-left: 4rem; }
+        }
     </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-[#C6F432] selection:text-[#080B0C]">
@@ -204,62 +232,65 @@
 
         <!-- Navigation Rail (slide-over drawer on mobile/tablet, fixed 240px rail on desktop lg+) -->
         <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-[1400] flex w-64 -translate-x-full flex-col border-r border-[var(--line)] bg-[var(--bg-rail)] px-3 py-4 transition-transform duration-200 ease-out lg:z-[1100] lg:w-60 lg:translate-x-0">
-            <div class="mb-4 flex items-center justify-between px-2.5">
-                <a href="{{ route('dashboard') }}" class="flex items-center gap-2 text-left">
+            <div class="rail-brand-row mb-4 flex items-center justify-between px-2.5">
+                <a id="rail-brand" href="{{ route('dashboard') }}" onclick="onRailBrandClick(event)" title="CargoTrace" class="flex items-center gap-2 text-left">
                     <span class="flex size-6 items-center justify-center rounded bg-[#080B0C] text-[#C6F432] dark:bg-[#C6F432] dark:text-[#080B0C]">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-3.5"><path d="M22 7.7c0-.6-.4-1.2-.8-1.5l-6.3-3.9a1.72 1.72 0 0 0-1.7 0l-6.3 3.9c-.5.3-.8.9-.8 1.5V16.6c0 .6.4 1.2.8 1.5l6.3 3.9a1.72 1.72 0 0 0 1.7 0l6.3-3.9c.5-.3.8-.9.8-1.5Z"/><path d="M10 21.9V14L2.1 9.1"/><path d="m10 14 11.9-6.9"/><path d="M14 19.8v-8.1"/><path d="M18 17.5V9.4"/></svg>
                     </span>
-                    <span class="text-[15px] font-semibold tracking-tight text-[var(--ink-1)]">CargoTrace</span>
+                    <span class="rail-label text-[15px] font-semibold tracking-tight text-[var(--ink-1)]">CargoTrace</span>
                 </a>
+                <button id="rail-collapse-btn" type="button" onclick="toggleRail()" aria-label="Collapse sidebar" aria-expanded="true" title="Collapse sidebar" class="rail-collapse-btn size-7 items-center justify-center rounded-md text-[var(--ink-2)] hover:bg-[var(--tint)] hover:text-[var(--ink-1)]">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="size-4"><path d="m11 17-5-5 5-5"/><path d="m18 17-5-5 5-5"/></svg>
+                </button>
                 <button type="button" onclick="toggleMobileSidebar(false)" aria-label="Close navigation menu" class="flex size-7 items-center justify-center rounded-md text-[var(--ink-2)] hover:bg-[var(--tint)] hover:text-[var(--ink-1)] lg:hidden">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="size-4"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
                 </button>
             </div>
 
             <div class="space-y-0.5">
-                <p class="mb-1.5 mt-2 px-2.5 text-xs font-semibold text-[var(--ink-3)]">Operations</p>
-                <a href="{{ route('dashboard') }}" class="flex h-9 w-full items-center gap-2.5 whitespace-nowrap rounded-md px-2.5 text-[13px] transition-colors {{ request()->routeIs('dashboard') ? 'bg-[#080B0C] font-semibold text-[#FFFFFF] shadow-xs dark:bg-[#C6F432] dark:text-[#080B0C]' : 'font-medium text-[var(--ink-2)] hover:bg-[var(--tint)] hover:text-[var(--ink-1)]' }}">
+                <p class="rail-section-title mb-1.5 mt-2 px-2.5 text-xs font-semibold text-[var(--ink-3)]">Operations</p>
+                <a href="{{ route('dashboard') }}" title="Dashboard" class="rail-nav-link flex h-9 w-full items-center gap-2.5 whitespace-nowrap rounded-md px-2.5 text-[13px] transition-colors {{ request()->routeIs('dashboard') ? 'bg-[#080B0C] font-semibold text-[#FFFFFF] shadow-xs dark:bg-[#C6F432] dark:text-[#080B0C]' : 'font-medium text-[var(--ink-2)] hover:bg-[var(--tint)] hover:text-[var(--ink-1)]' }}">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
-                    <span>Dashboard</span>
+                    <span class="rail-label">Dashboard</span>
                 </a>
-                <a href="{{ route('shipments.index') }}" class="flex h-9 w-full items-center gap-2.5 whitespace-nowrap rounded-md px-2.5 text-[13px] transition-colors {{ request()->routeIs('shipments.*') ? 'bg-[#080B0C] font-semibold text-[#FFFFFF] shadow-xs dark:bg-[#C6F432] dark:text-[#080B0C]' : 'font-medium text-[var(--ink-2)] hover:bg-[var(--tint)] hover:text-[var(--ink-1)]' }}">
+                <a href="{{ route('shipments.index') }}" title="Shipments" class="rail-nav-link flex h-9 w-full items-center gap-2.5 whitespace-nowrap rounded-md px-2.5 text-[13px] transition-colors {{ request()->routeIs('shipments.*') ? 'bg-[#080B0C] font-semibold text-[#FFFFFF] shadow-xs dark:bg-[#C6F432] dark:text-[#080B0C]' : 'font-medium text-[var(--ink-2)] hover:bg-[var(--tint)] hover:text-[var(--ink-1)]' }}">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="m7.5 4.27 9 5.15"/></svg>
-                    <span>Shipments</span>
+                    <span class="rail-label">Shipments</span>
                 </a>
-                <a href="{{ route('notifications.index') }}" class="flex h-9 w-full items-center gap-2.5 whitespace-nowrap rounded-md px-2.5 text-[13px] transition-colors {{ request()->routeIs('notifications.*') ? 'bg-[#080B0C] font-semibold text-[#FFFFFF] shadow-xs dark:bg-[#C6F432] dark:text-[#080B0C]' : 'font-medium text-[var(--ink-2)] hover:bg-[var(--tint)] hover:text-[var(--ink-1)]' }}">
+                <a href="{{ route('notifications.index') }}" title="Notifications" class="rail-nav-link flex h-9 w-full items-center gap-2.5 whitespace-nowrap rounded-md px-2.5 text-[13px] transition-colors {{ request()->routeIs('notifications.*') ? 'bg-[#080B0C] font-semibold text-[#FFFFFF] shadow-xs dark:bg-[#C6F432] dark:text-[#080B0C]' : 'font-medium text-[var(--ink-2)] hover:bg-[var(--tint)] hover:text-[var(--ink-1)]' }}">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
-                    <span class="flex-1 text-left">Notifications</span>
+                    <span class="rail-label flex-1 text-left">Notifications</span>
                     @if ($ctUnread > 0)
-                        <span class="rounded px-1.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums {{ request()->routeIs('notifications.*') ? 'bg-[#C6F432] text-[#080B0C] dark:bg-[#080B0C] dark:text-[#C6F432]' : 'bg-[var(--tint-strong)] text-[var(--ink-1)]' }}">{{ $ctUnread }}</span>
+                        <span class="rail-label rounded px-1.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums {{ request()->routeIs('notifications.*') ? 'bg-[#C6F432] text-[#080B0C] dark:bg-[#080B0C] dark:text-[#C6F432]' : 'bg-[var(--tint-strong)] text-[var(--ink-1)]' }}">{{ $ctUnread }}</span>
                     @endif
                 </a>
             </div>
 
             @if ($ctIsAdmin)
             <div class="mt-6 space-y-0.5">
-                <p class="mb-1.5 px-2.5 text-xs font-semibold text-[var(--ink-3)]">Administration</p>
-                <a href="{{ route('carriers.index') }}" class="flex h-9 w-full items-center gap-2.5 whitespace-nowrap rounded-md px-2.5 text-[13px] transition-colors {{ request()->routeIs('carriers.*') ? 'bg-[#080B0C] font-semibold text-[#FFFFFF] shadow-xs dark:bg-[#C6F432] dark:text-[#080B0C]' : 'font-medium text-[var(--ink-2)] hover:bg-[var(--tint)] hover:text-[var(--ink-1)]' }}">
+                <p class="rail-section-title mb-1.5 px-2.5 text-xs font-semibold text-[var(--ink-3)]">Administration</p>
+                <a href="{{ route('carriers.index') }}" title="Carriers" class="rail-nav-link flex h-9 w-full items-center gap-2.5 whitespace-nowrap rounded-md px-2.5 text-[13px] transition-colors {{ request()->routeIs('carriers.*') ? 'bg-[#080B0C] font-semibold text-[#FFFFFF] shadow-xs dark:bg-[#C6F432] dark:text-[#080B0C]' : 'font-medium text-[var(--ink-2)] hover:bg-[var(--tint)] hover:text-[var(--ink-1)]' }}">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/></svg>
-                    <span>Carriers</span>
+                    <span class="rail-label">Carriers</span>
                 </a>
-                <a href="{{ route('locations.index') }}" class="flex h-9 w-full items-center gap-2.5 whitespace-nowrap rounded-md px-2.5 text-[13px] transition-colors {{ request()->routeIs('locations.*') ? 'bg-[#080B0C] font-semibold text-[#FFFFFF] shadow-xs dark:bg-[#C6F432] dark:text-[#080B0C]' : 'font-medium text-[var(--ink-2)] hover:bg-[var(--tint)] hover:text-[var(--ink-1)]' }}">
+                <a href="{{ route('locations.index') }}" title="Port locations" class="rail-nav-link flex h-9 w-full items-center gap-2.5 whitespace-nowrap rounded-md px-2.5 text-[13px] transition-colors {{ request()->routeIs('locations.*') ? 'bg-[#080B0C] font-semibold text-[#FFFFFF] shadow-xs dark:bg-[#C6F432] dark:text-[#080B0C]' : 'font-medium text-[var(--ink-2)] hover:bg-[var(--tint)] hover:text-[var(--ink-1)]' }}">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
-                    <span>Port locations</span>
+                    <span class="rail-label">Port locations</span>
                 </a>
-                <a href="{{ route('scenario.index') }}" class="flex h-9 w-full items-center gap-2.5 whitespace-nowrap rounded-md px-2.5 text-[13px] transition-colors {{ request()->routeIs('scenario.*') || request()->routeIs('users.*') ? 'bg-[#080B0C] font-semibold text-[#FFFFFF] shadow-xs dark:bg-[#C6F432] dark:text-[#080B0C]' : 'font-medium text-[var(--ink-2)] hover:bg-[var(--tint)] hover:text-[var(--ink-1)]' }}">
+                <a href="{{ route('scenario.index') }}" title="Users & delay rules" class="rail-nav-link flex h-9 w-full items-center gap-2.5 whitespace-nowrap rounded-md px-2.5 text-[13px] transition-colors {{ request()->routeIs('scenario.*') || request()->routeIs('users.*') ? 'bg-[#080B0C] font-semibold text-[#FFFFFF] shadow-xs dark:bg-[#C6F432] dark:text-[#080B0C]' : 'font-medium text-[var(--ink-2)] hover:bg-[var(--tint)] hover:text-[var(--ink-1)]' }}">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg>
-                    <span>Users &amp; delay rules</span>
+                    <span class="rail-label">Users &amp; delay rules</span>
                 </a>
-                <a href="{{ route('audit.index') }}" class="flex h-9 w-full items-center gap-2.5 whitespace-nowrap rounded-md px-2.5 text-[13px] transition-colors {{ request()->routeIs('audit.*') ? 'bg-[#080B0C] font-semibold text-[#FFFFFF] shadow-xs dark:bg-[#C6F432] dark:text-[#080B0C]' : 'font-medium text-[var(--ink-2)] hover:bg-[var(--tint)] hover:text-[var(--ink-1)]' }}">
+                <a href="{{ route('audit.index') }}" title="Audit log" class="rail-nav-link flex h-9 w-full items-center gap-2.5 whitespace-nowrap rounded-md px-2.5 text-[13px] transition-colors {{ request()->routeIs('audit.*') ? 'bg-[#080B0C] font-semibold text-[#FFFFFF] shadow-xs dark:bg-[#C6F432] dark:text-[#080B0C]' : 'font-medium text-[var(--ink-2)] hover:bg-[var(--tint)] hover:text-[var(--ink-1)]' }}">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0"><path d="M15 12H9"/><path d="M15 8H9"/><path d="M19 13a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h1"/><path d="M5 13a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H4"/><path d="M8 21h12"/><path d="M8 3h8a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/></svg>
-                    <span>Audit log</span>
+                    <span class="rail-label">Audit log</span>
                 </a>
             </div>
             @endif
 
             <!-- Quiet Scenario Footnote + User Profile -->
             <div class="mt-auto space-y-3 pt-4">
-                <div class="px-2.5 text-xs text-[var(--ink-2)]">
+                <div class="rail-foot px-2.5 text-xs text-[var(--ink-2)]">
                     <div class="flex items-center justify-between">
                         <span class="font-medium text-[var(--ink-3)]">Delay threshold</span>
                         <span class="font-mono text-[11px] font-semibold tabular-nums text-[var(--ink-1)]">≤{{ $ctScenario->low_threshold_hours ?? 6 }}h / ≤{{ $ctScenario->high_threshold_hours ?? 24 }}h</span>
@@ -268,15 +299,15 @@
                 </div>
 
                 @if ($ctUser)
-                <div class="flex items-center justify-between gap-2 border-t border-[var(--line)] px-2 pt-3">
+                <div class="rail-user flex items-center justify-between gap-2 border-t border-[var(--line)] px-2 pt-3">
                     <div class="flex min-w-0 items-center gap-2.5">
                         <div class="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#080B0C] text-xs font-semibold text-[#C6F432] dark:bg-[#C6F432] dark:text-[#080B0C]">{{ strtoupper(substr($ctUser->name, 0, 1)) }}</div>
-                        <div class="min-w-0">
+                        <div class="rail-user-meta min-w-0">
                             <p class="truncate text-xs font-semibold text-[var(--ink-1)]">{{ $ctUser->name }}</p>
                             <p class="truncate text-[11px] font-medium text-[var(--ink-3)]">{{ $ctRoleLabel }}</p>
                         </div>
                     </div>
-                    <div class="flex items-center gap-0.5">
+                    <div class="rail-user-actions flex items-center gap-0.5">
                         @if ($ctUser->isAdmin())
                             <form method="POST" action="{{ route('scenario.reset') }}" onsubmit="return confirm('Reset the demo dataset to the seeded state? All changes since the last seed will be lost.');">
                                 @csrf
@@ -298,7 +329,7 @@
         </aside>
 
         <!-- Main Content Area (full width on mobile, pl-60 on desktop lg+) -->
-        <div class="flex min-h-screen min-w-0 flex-1 flex-col lg:pl-60">
+        <div id="app-main" class="flex min-h-screen min-w-0 flex-1 flex-col lg:pl-60">
             <!-- Header elevated above all Leaflet map panes (z-[1200]) -->
             <header class="relative z-[1200] flex h-14 items-center justify-between gap-2 border-b border-[var(--line)] bg-[var(--bg-base)] px-3 sm:px-6">
                 <div class="flex min-w-0 items-center gap-2.5">
@@ -382,6 +413,39 @@
                 backdrop.classList.add('hidden');
             }
         }
+
+        var RAIL_KEY = 'cargotrace_sidebar_v1';
+
+        function setRailCollapsed(collapsed) {
+            var brand = document.getElementById('rail-brand');
+            var btn = document.getElementById('rail-collapse-btn');
+            document.documentElement.classList.toggle('rail-collapsed', collapsed);
+            if (brand) brand.title = collapsed ? 'Expand navigation' : 'CargoTrace';
+            if (btn) btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+            try { localStorage.setItem(RAIL_KEY, collapsed ? 'collapsed' : 'expanded'); } catch (e) {}
+        }
+
+        function toggleRail() {
+            setRailCollapsed(!document.documentElement.classList.contains('rail-collapsed'));
+        }
+
+        function onRailBrandClick(event) {
+            if (!window.matchMedia('(min-width: 1024px)').matches) return;
+            if (document.documentElement.classList.contains('rail-collapsed')) {
+                event.preventDefault();
+                setRailCollapsed(false);
+            }
+        }
+
+        // Navigating from the collapsed rail reopens it: clear the saved
+        // state before the browser follows the link, so the destination
+        // page renders expanded from the first paint.
+        document.addEventListener('click', function (event) {
+            var link = event.target && event.target.closest ? event.target.closest('.rail-nav-link') : null;
+            if (link && document.documentElement.classList.contains('rail-collapsed')) {
+                setRailCollapsed(false);
+            }
+        });
 
         function applyThemeLabel() {
             const isDark = document.documentElement.classList.contains('dark');
