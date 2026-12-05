@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@yield('title', 'CargoTrace') · Global Shipment Visibility &amp; Tracking</title>
     <meta name="description" content="Real-time supply chain and shipment visibility web application with multi-leg GPS tracking, deterministic ETA delay detection, exception management, and corridor analytics." />
+    <link rel="icon" type="image/png" href="{{ asset("favicon.png") }}" />
 
     <!-- Fonts: Plus Jakarta Sans & IBM Plex Mono (same as the original UI) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
