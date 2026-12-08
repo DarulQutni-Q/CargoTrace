@@ -67,7 +67,7 @@ return new class extends Migration
             $table->decimal('weight_kg', 12, 2);
             $table->decimal('volume_m3', 10, 2);
             $table->timestamp('expected_departure_at')->nullable();
-            $table->timestamp('expected_arrival_at')->index();
+            $table->timestamp('expected_arrival_at')->useCurrent()->index();
             $table->timestamp('estimated_arrival_at')->nullable()->index();
             $table->timestamp('archived_at')->nullable()->index();
             $table->timestamps();
@@ -92,7 +92,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('shipment_id')->constrained('shipments')->cascadeOnDelete();
             $table->string('event_type', 32)->index(); // CREATED, BOOKED, PICKED_UP, IN_TRANSIT, DELIVERED, CHECKPOINT, EXCEPTION, INFO
-            $table->timestamp('occurred_at')->index();
+            $table->timestamp('occurred_at')->useCurrent()->index();
             $table->string('location_name');
             $table->decimal('latitude', 10, 6)->nullable();
             $table->decimal('longitude', 10, 6)->nullable();
@@ -117,7 +117,7 @@ return new class extends Migration
             ])->index();
             $table->enum('severity', ['LOW', 'MEDIUM', 'HIGH'])->default('MEDIUM');
             $table->enum('status', ['OPEN', 'INVESTIGATING', 'RESOLVED'])->default('OPEN')->index();
-            $table->timestamp('detected_at');
+            $table->timestamp('detected_at')->useCurrent();
             $table->timestamp('resolved_at')->nullable();
             $table->text('description')->nullable();
             $table->timestamps();
