@@ -115,7 +115,7 @@ The seeder builds a Southeast Asia to Europe and Indonesian regional corridor: 3
 ## Tests
 
 ```bash
-php artisan test        # 48 tests, 264 assertions: auth, CRUD,
+php artisan test        # 51 tests, 274 assertions: auth, CRUD,
                         # authorization, transitions, chronology, ETA/delay
                         # rule, exceptions, API (incl. the brief's
                         # unversioned aliases), map data, web flows
